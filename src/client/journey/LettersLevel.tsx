@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import { BDNA, partner, type HelixLetter, type LetterCodon } from "../../shared/journey";
 import { HELIX_SIDE_ANGLE, HelixModel, helixAt } from "./HelixModel";
@@ -148,13 +148,13 @@ export function LettersLevel({ letters, codons, gene, stretch, focusIndex = null
         {show ? (
           <>
             {codons.map((c) => (
-              <Html key={`c${c.index}`} position={[(x(c.from) + x(c.to)) / 2, 1.55, 0]} center zIndexRange={[20, 0]}>
+              <Label key={`c${c.index}`} position={[(x(c.from) + x(c.to)) / 2, 1.55, 0]} center zIndexRange={[20, 0]}>
                 <span className="j-codon" data-testid="codon-label">{c.label}</span>
-              </Html>
+              </Label>
             ))}
-            <Html position={[x(0) - 0.2, 2.2, 0]} zIndexRange={[20, 0]}>
+            <Label position={[x(0) - 0.2, 2.2, 0]} zIndexRange={[20, 0]}>
               <span className="j-label-plain" data-testid="reading-direction">{gene}, read this way &#8594;</span>
-            </Html>
+            </Label>
           </>
         ) : null}
       </group>

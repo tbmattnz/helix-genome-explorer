@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import { BDNA, type HelixLetter } from "../../shared/journey";
 import { HELIX_AXIS_X, HELIX_AXIS_Y, HELIX_SIDE_ANGLE, HelixModel, grooveAngles } from "./HelixModel";
@@ -66,8 +66,8 @@ export function HelixLevel({ letters }: { letters: HelixLetter[] }) {
         </group>
         {stop === 3 ? (
           <>
-            <Html position={spots.wide} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-wide-groove">Wide groove</span></Html>
-            <Html position={spots.narrow} className="j-pointer" zIndexRange={[20, 0]}><span>Narrow groove</span></Html>
+            <Label position={spots.wide} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-wide-groove">Wide groove</span></Label>
+            <Label position={spots.narrow} className="j-pointer" zIndexRange={[20, 0]}><span>Narrow groove</span></Label>
           </>
         ) : null}
       </group>

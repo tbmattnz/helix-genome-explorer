@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { HomeIcon, MoreHorizontalIcon, BookOpenIcon, CheckIcon, InfoIcon, WindIcon } from "lucide-react";
 import { StartScreen } from "./StartScreen";
@@ -78,6 +78,9 @@ function Footer() {
 
 export function App() {
   const [classDisplay, setClassDisplay] = useState(false);
+  const screen = useNav((s) => s.screen);
+  // Every screen starts at the top, wherever the last one was scrolled to.
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [screen]);
   // Class display scales every rem-based size (text, buttons, spacing) for a projector.
   useEffect(() => {
     document.documentElement.classList.toggle("class-display", classDisplay);

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import { PACKED_REST, rng } from "../../shared/journey";
 import type { NucModel } from "../../shared/nucleosome";
@@ -135,12 +135,12 @@ export function PackedLevel({ model }: { model: NucModel | null }) {
       <mesh geometry={b.linkers} material={mat} />
       {stop === 2 ? (
         <>
-          <Html position={[0, 8.5, 0]} className="j-label" zIndexRange={[20, 0]} center>
+          <Label position={[0, 8.5, 0]} className="j-label" zIndexRange={[20, 0]} center>
             <span>DNA, about 147 letters around each bead</span>
-          </Html>
-          <Html position={[-9, -7, 0]} className="j-label" zIndexRange={[20, 0]} center>
+          </Label>
+          <Label position={[-9, -7, 0]} className="j-label" zIndexRange={[20, 0]} center>
             <span>Histones: eight proteins in each core</span>
-          </Html>
+          </Label>
         </>
       ) : null}
     </Level>

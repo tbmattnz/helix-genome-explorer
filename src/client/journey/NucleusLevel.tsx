@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
@@ -166,9 +166,9 @@ export function NucleusLevel({ genome, chr }: { genome: Genome; chr: string }) {
     <Level k={0} rest={3.6} centre={[0, 0, 0]} focus={built.focus}>
       <NucleusBody genome={genome} chr={chr} />
       {stop === 0 && started ? (
-        <Html position={[built.focus[0] + 0.45, built.focus[1] + 0.75, built.focus[2]]} className="j-label" zIndexRange={[20, 0]}>
+        <Label position={[built.focus[0] + 0.45, built.focus[1] + 0.75, built.focus[2]]} className="j-label" zIndexRange={[20, 0]}>
           <span data-testid="label-focus-chromosome">Chromosome {chr}, two copies</span>
-        </Html>
+        </Label>
       ) : null}
     </Level>
   );

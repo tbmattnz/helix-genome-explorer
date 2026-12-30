@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import { BDNA, CHANGE_STOP, partner, type HelixLetter } from "../../shared/journey";
 import type { ChangeView } from "../../shared/sickle";
@@ -111,16 +111,16 @@ export function ChangeLevel({ view, stretch }: { view: ChangeView; stretch: Heli
           </group>
         </group>
         {show ? (
-          <Html position={[x(view.at), -ring.r - 0.15, 0]} className="j-pointer-up" zIndexRange={[20, 0]}>
+          <Label position={[x(view.at), -ring.r - 0.15, 0]} className="j-pointer-up" zIndexRange={[20, 0]}>
             <span data-testid="label-changed-pair">{switched ? "This pair changed" : "This pair can change"}</span>
-          </Html>
+          </Label>
         ) : null}
         {show ? view.codons.map((c) => (
-          <Html key={c.index} position={[(x(c.from) + x(c.to)) / 2, 1.6, 0]} center zIndexRange={[20, 0]}>
+          <Label key={c.index} position={[(x(c.from) + x(c.to)) / 2, 1.6, 0]} center zIndexRange={[20, 0]}>
             <span className={c.changed && switched ? "j-codon j-codon-changed" : "j-codon"} data-testid={c.changed ? "change-codon" : "codon-label"}>
               {switched ? c.after : c.before}{c.changed && switched ? ", changed" : ""}
             </span>
-          </Html>
+          </Label>
         )) : null}
       </group>
     </Level>

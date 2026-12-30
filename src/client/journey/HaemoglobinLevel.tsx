@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import { HB_STOP, smoothstep } from "../../shared/journey";
 import { residueName, type HbModel, type P3 } from "../../shared/haemoglobin";
@@ -198,18 +198,18 @@ export function HaemoglobinLevel({ model }: { model: HbModel }) {
             {haemOf(2)}
             <mesh geometry={b.val} material={mats.mark} renderOrder={8} />
             {show && labels === 2 ? (
-              <Html position={model.changed.side.length ? b.valAnchor : model.changed.ca} className={side(b.valRight)} zIndexRange={[20, 0]}>
+              <Label position={model.changed.side.length ? b.valAnchor : model.changed.ca} className={side(b.valRight)} zIndexRange={[20, 0]}>
                 <span className="j-tag-marker" data-testid="label-val6">{residueName(model.changed)}, chain {model.changed.chain} (changed)</span>
-              </Html>
+              </Label>
             ) : null}
           </group>
           {show && labels === 1 && b.nearHaem ? (
-            <Html position={b.nearHaem} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-haem">Haem group: holds oxygen</span></Html>
+            <Label position={b.nearHaem} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-haem">Haem group: holds oxygen</span></Label>
           ) : null}
           {show && labels === 2 ? (
-            <Html position={b.pocketAnchor} className={`${side(!b.valRight)} j-pointer-long`} zIndexRange={[20, 0]}>
+            <Label position={b.pocketAnchor} className={`${side(!b.valRight)} j-pointer-long`} zIndexRange={[20, 0]}>
               <span data-testid="label-partners">{model.partners.map(residueName).join(" and ")}, chain {model.partners[0].chain}</span>
-            </Html>
+            </Label>
           ) : null}
         </group>
       </group>

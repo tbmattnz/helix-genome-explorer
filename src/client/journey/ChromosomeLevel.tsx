@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import type { Chromosome } from "../../shared/genome";
 import { CHROMATID_WIDTH_UM, bandAt, metaphaseLengthUm } from "../../shared/journey";
@@ -82,14 +82,14 @@ export function ChromosomeLevel({ c, gene, genePos }: { c: Chromosome; gene: str
           </mesh>
         ) : null}
         {stop === 1 && gy !== null ? (
-          <Html position={[r0 * 3.2 + 0.05 * Math.abs(gy - yc), gy, 0]} className="j-label" zIndexRange={[20, 0]}>
+          <Label position={[r0 * 3.2 + 0.05 * Math.abs(gy - yc), gy, 0]} className="j-label" zIndexRange={[20, 0]}>
             <span data-testid="label-gene-place">{gene}{band ? `, band ${band}` : ""}</span>
-          </Html>
+          </Label>
         ) : null}
         {stop === 1 ? (
-          <Html position={[-r0 * 3.4, yc, 0]} className="j-label j-label-left" zIndexRange={[20, 0]}>
+          <Label position={[-r0 * 3.4, yc, 0]} className="j-label j-label-left" zIndexRange={[20, 0]}>
             <span>Centromere</span>
-          </Html>
+          </Label>
         ) : null}
       </group>
     </Level>

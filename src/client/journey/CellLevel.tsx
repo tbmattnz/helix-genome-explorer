@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Label } from "./Label";
 import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
@@ -205,7 +205,7 @@ export function CellLevel() {
       <group ref={closeGrp}>
         <instancedMesh ref={beads} args={[bead, mats.bead, close.length]} frustumCulled={false} />
         {show && phase === 1 ? (
-          <Html position={[0, 47, -10]} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-fibres">Haemoglobin molecules joining end to end into long fibres</span></Html>
+          <Label position={[0, 47, -10]} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-fibres">Haemoglobin molecules joining end to end into long fibres</span></Label>
         ) : null}
       </group>
       <group ref={cellGrp} visible={false}>
@@ -217,8 +217,8 @@ export function CellLevel() {
         <mesh geometry={disc} material={mats.other} position={anchor} rotation={[0.25, 0.3, 0]} />
         {show && phase === 3 ? (
           <>
-            <Html position={[anchor.x, anchor.y + 2.2, anchor.z + 0.8]} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-round-cell">A round red blood cell</span></Html>
-            <Html position={[0, -2.4, 1]} className="j-pointer-up" zIndexRange={[20, 0]}><span data-testid="label-sickled">Red blood cell bent by the fibres</span></Html>
+            <Label position={[anchor.x, anchor.y + 2.2, anchor.z + 0.8]} className="j-pointer" zIndexRange={[20, 0]}><span data-testid="label-round-cell">A round red blood cell</span></Label>
+            <Label position={[0, -2.4, 1]} className="j-pointer-up" zIndexRange={[20, 0]}><span data-testid="label-sickled">Red blood cell bent by the fibres</span></Label>
           </>
         ) : null}
       </group>

@@ -28,7 +28,11 @@ Please acknowledge Genome Reference Consortium, UCSC Genome Browser, GENCODE, HG
 
 ## Curriculum wording
 
-The Home screen quotes Australian Curriculum: Science content description AC9S10U01. That wording belongs to its publisher and is not covered by the MIT licence.
+The Home screen quotes one Australian Curriculum: Science content description, AC9S10U01. The words are unchanged; HELIX turns some of them into links. They are not covered by the MIT licence. ACARA asks for this attribution ([its terms](https://www.australiancurriculum.edu.au/copyright-and-terms-of-use)):
+
+> © Australian Curriculum, Assessment and Reporting Authority (ACARA) 2010 to present, unless otherwise indicated. This material was downloaded from the Australian Curriculum website (https://www.australiancurriculum.edu.au) (Website) (accessed 30 December 2026) and was not modified. The material is licensed under CC BY 4.0 Attribution 4.0 International Deed (https://creativecommons.org/licenses/by/4.0/). Version updates are tracked in the 'Curriculum version history' section on the 'About the Australian Curriculum' page (https://www.australiancurriculum.edu.au/help/f-10-curriculum-overview/version-history) of the Australian Curriculum website.
+>
+> ACARA does not endorse any product that uses the Australian Curriculum or make any representations as to the quality of such products. Any product that uses material published on this website should not be taken to be affiliated with ACARA or have the sponsorship or approval of ACARA. It is up to each person to make their own assessment of the product, taking into account matters including, but not limited to, the version number and the degree to which the materials align with the content descriptions and achievement standards (where relevant). Where there is a claim of alignment, it is important to check that the materials align with the content descriptions and achievement standards (endorsed by all education Ministers), not the elaborations (examples provided by ACARA).
 
 ## What the MIT licence covers
 
