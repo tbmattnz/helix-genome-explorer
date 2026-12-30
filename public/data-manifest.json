@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-11-16",
+  "snapshot": "2026-12-30",
   "files": {
     "gene-regions.json": {
       "bytes": 794337,
@@ -13,9 +13,17 @@
       "bytes": 72690,
       "sha256": "0311c81e639c84b334c8e6b35814186ca63c6a0c70b3670e74c9963dd606f3bb"
     },
+    "haemoglobin-s-2hbs.json": {
+      "bytes": 302412,
+      "sha256": "51882a6d55c622463c30c7779bdd563238ee0e0aecd4d27ffe69eacf6c38712f"
+    },
+    "nucleosome-1kx5.json": {
+      "bytes": 441379,
+      "sha256": "d65fd015714970cf55030ac4e11ee0c22088e952606f61b1f506973f75a1ad21"
+    },
     "tours.json": {
-      "bytes": 7521,
-      "sha256": "6236448622a0d1bbfbc527e098ba83ddd43a67c4f673b73ce3defba6aa4c60e5"
+      "bytes": 7651,
+      "sha256": "d498c2ca186012fbe7782b2ee5c9c0c3c9721d4e5e913ebf68f3a9df7cf53e6f"
     },
     "variants.json": {
       "bytes": 8864,

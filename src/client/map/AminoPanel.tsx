@@ -2,6 +2,7 @@ import { XIcon } from "lucide-react";
 import { fmt } from "../../shared/genome";
 import type { Region } from "../../shared/regions";
 import { aaInfo, type Codon } from "../../shared/protein";
+import { aminoTitle, textbookCounting } from "../../shared/numbering";
 import type { GeneReading } from "./LettersTrack";
 
 /** Details for one amino acid: full name, position in the protein, its three letters and where they are. */
@@ -10,11 +11,13 @@ export function AminoPanel({ region, reading, codon, big, onClose }: { region: R
   const total = g.protein ? g.protein.length : Math.max(0, reading.codons.length - 1);
   const minus = g.strand === "-";
   const info = codon.aa ? aaInfo(codon.aa) : null;
-  const title = !info ? `Amino acid ${codon.index} of ${fmt(total)}` : codon.stop ? "Stop signal" : `${info.full}, ${fmt(codon.index)} of ${fmt(total)}`;
+  const named = info && !codon.stop ? aminoTitle(g.name, codon.index, info.full, total, codon.index === 1 && codon.aa === "M") : null;
+  const title = !info ? `Amino acid ${codon.index} of ${fmt(total)}` : codon.stop ? "Stop signal" : named!.title;
   const where = codon.parts.map(([a, b]) => (b - a === 1 ? fmt(a) : `${fmt(a)} to ${fmt(b - 1)}`));
   const rows: [string, string][] = [];
   if (info && !codon.stop) rows.push(["Short names", `${info.three}, ${info.one}`]);
-  if (codon.stop) rows.push(["What it means", `The protein ends here, after amino acid ${fmt(total)}.`]);
+  if (named?.note) rows.push(["Numbering", named.note]);
+  if (codon.stop) rows.push(["What it means", `The protein ends here, after amino acid ${fmt(textbookCounting(g.name) ? total - 1 : total)}.`]);
   rows.push(["Protein", `${g.name}${g.fullName ? `, ${g.fullName}` : ""}`]);
   if (codon.bases) {
     rows.push(["Letters read", minus ? `${codon.bases} (the forward letters ${codon.forward}, read right to left and swapped A with T, C with G)` : codon.bases]);

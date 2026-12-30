@@ -10,6 +10,16 @@ import { checkVariants, crossCheckVariants } from "../src/shared/variants";
 import { buildVariants, applyVariant } from "../src/shared/variantView";
 import { checkTours, crossCheckTours } from "../src/shared/tours";
 import { buildTours, resolveTarget } from "../src/shared/tourPlay";
+import { scienceCheck, buildRun, shapeCheck } from "../src/shared/cellDivision";
+import { inheritanceCheck } from "../src/shared/inheritance";
+import { DEFAULT_FOCUS, rng, stopTexts } from "../src/shared/journey";
+import { parseNucleosome } from "../src/shared/nucleosome";
+import { parseHaemoglobin } from "../src/shared/haemoglobin";
+import { buildChange, SICKLE_VARIANT } from "../src/shared/sickle";
+import { stopCaption, tourCaption } from "../src/shared/narration";
+import { questionText } from "../src/shared/tourPlay";
+import { STORY_RECORDINGS, TOUR_RECORDINGS } from "../src/client/listen/recordings";
+import { HAS_RECORDINGS } from "../src/client/listen/voiceFiles";
 
 const data = (name: string) => JSON.parse(readFileSync("public/data/" + name + ".json", "utf8"));
 const overview = data("genome-overview"), genes = data("genes"), regions = data("gene-regions"), variants = data("variants"), tours = data("tours");
@@ -108,4 +118,55 @@ test("static loader uses project-relative URLs, caches reads and retries failed 
     globalThis.fetch = originalFetch;
     Reflect.deleteProperty(globalThis, "document");
   }
+});
+
+const structures = () => {
+  const nuc = parseNucleosome(data("nucleosome-1kx5")), hb = parseHaemoglobin(data("haemoglobin-s-2hbs"));
+  assert.ok(nuc.ok, nuc.ok ? "" : nuc.error);
+  assert.ok(hb.ok, hb.ok ? "" : hb.error);
+  return { nuc: nuc.model, hb: hb.model };
+};
+
+test("the PDB structure files hold what the story draws", () => {
+  const { nuc, hb } = structures();
+  assert.equal(nuc.strands.length, 2);
+  assert.equal(nuc.histones.length, 8);
+  assert.equal(hb.chains.length, 8);
+  assert.equal(hb.changed.name, "VAL");
+  assert.equal(hb.atoms, data("haemoglobin-s-2hbs").atom_count);
+});
+
+test("every recorded line still matches the words on screen", () => {
+  const { nuc, hb } = structures();
+  const region = regionSet.byId.hbb, gene = region.genes.find(g => g.name === "HBB")!;
+  const change = buildChange(region, gene, variantSet.variants.find(v => v.id === SICKLE_VARIANT));
+  assert.ok(change.ok);
+  const v = change.view;
+  const texts = stopTexts({ ...DEFAULT_FOCUS, strand: gene.strand, fullName: gene.fullName }, { atoms: nuc.atoms },
+    { before: v.codonBefore, after: v.codonAfter, aaBefore: v.aaBefore, aaAfter: v.aaAfter, fullBefore: v.fullBefore, fullAfter: v.fullAfter, afterCountingStart: v.aaAfterCountingStart },
+    { atoms: hb.atoms, pdb: hb.pdb });
+  assert.deepEqual(STORY_RECORDINGS.map(r => r.caption), texts.map(stopCaption));
+  for (const tour of buildTours(tours).tours) {
+    assert.deepEqual(TOUR_RECORDINGS[tour.id].map(r => r.caption), tour.steps.map(s => tourCaption(s.text, questionText(s.question))));
+  }
+});
+
+test("without the voice folder there are no recordings to offer", () => {
+  assert.equal(HAS_RECORDINGS, false);
+  assert.ok(STORY_RECORDINGS.every(r => r.src === null));
+});
+
+test("mitosis and meiosis runs keep the science right", () => {
+  const s = scienceCheck();
+  assert.deepEqual([s.mitosis.cells, s.mitosis.divisions, s.mitosis.copyings, s.mitosis.matchStart], [2, 1, 1, true]);
+  assert.deepEqual([s.meiosis.cells, s.meiosis.divisions, s.meiosis.copyings], [4, 2, 1]);
+  assert.equal(s.meiosis.allDifferentEveryRun, true);
+  assert.equal(s.meiosis.onePerPairEveryRun, true);
+  assert.ok(shapeCheck(buildRun("mitosis", 1)));
+});
+
+test("inheritance by chance settles on the expected shares", () => {
+  const c = inheritanceCheck(rng(20250601));
+  assert.ok(c.farthestFromSquare < 0.02);
+  assert.equal(c.fixedWhenNoChoice, true);
 });

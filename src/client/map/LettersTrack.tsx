@@ -4,11 +4,17 @@ import { fmt } from "../../shared/genome";
 import type { Region, RegionGene } from "../../shared/regions";
 import { LETTERS_MAX_BP, aaInfo, codonInWindow, letterAt, lettersVisible, type Codon, type ProteinCheck } from "../../shared/protein";
 import { AminoPanel } from "./AminoPanel";
+import { centreScrollLeft } from "../../shared/protein";
 import { variantLetterAt, type Variant, type VariantReading } from "../../shared/variantView";
 
 export type GeneReading = { gene: RegionGene; codons: Codon[]; check: ProteinCheck; variant?: VariantReading };
 export type VersionShown = { variant: Variant; on: boolean; same: boolean } | null;
-type Props = { region: Region; win: Win; W: number; pad: number; big: boolean; readings: GeneReading[]; focusKey: number; variants?: Variant[]; version?: VersionShown };
+type Props = {
+  region: Region; win: Win; W: number; pad: number; big: boolean; readings: GeneReading[]; focusKey: number; variants?: Variant[]; version?: VersionShown;
+  /** Guided tour: scroll the row so this letter sits in the middle (the protein rows scroll with it). Once per key. */
+  centreOn?: { bp: number; key: number } | null;
+};
+
 export type AminoPick = { gene: string; index: number } | null;
 
 const BASE_CLASS: Record<string, string> = { A: "fill-base-a", C: "fill-base-c", G: "fill-base-g", T: "fill-base-t" };
@@ -19,7 +25,7 @@ export function letterCell(W: number, pad: number, span: number, fontPx: number)
 }
 
 /** DNA letters (forward strand) and, under coding letters, one protein row per gene. */
-export function LettersTrack({ region, win, W, pad, big, readings, focusKey, variants = [], version = null }: Props) {
+export function LettersTrack({ region, win, W, pad, big, readings, focusKey, variants = [], version = null, centreOn = null }: Props) {
   const applied = version?.on ? version.variant : null;
   const rem = typeof document === "undefined" ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fontPx = (big ? 1.05 : 0.8125) * rem;
@@ -51,6 +57,29 @@ export function LettersTrack({ region, win, W, pad, big, readings, focusKey, var
     requestAnimationFrame(() => letterRefs.current[0]?.focus());
   }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Guided tour: centre the step's letter sideways, then bring the row into view below a docked tour panel.
+  // Focus is left where it is (on the step title).
+  const centred = useRef<{ bp: number; left: number } | null>(null);
+  useEffect(() => {
+    if (!centreOn || !show) return;
+    let a = 0, b = 0;
+    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => {
+      const s = scroller.current;
+      if (!s) return;
+      if (centreOn.bp >= win.startBp && centreOn.bp < win.endBp) s.scrollLeft = centreScrollLeft(x(centreOn.bp), cell, innerW, s.clientWidth);
+      centred.current = { bp: centreOn.bp, left: s.scrollLeft };
+      const panel = document.querySelector(".tour-panel");
+      const docked = panel && getComputedStyle(panel).position !== "fixed" ? panel.getBoundingClientRect().bottom : 0;
+      // Show the whole letters block (version label, letters, protein rows) when it fits below the panel, else the rows.
+      const r = s.getBoundingClientRect();
+      const block = s.closest('[data-testid="letters-track"]')?.getBoundingClientRect() ?? r;
+      const room = window.innerHeight - docked - 16;
+      const top = r.bottom - block.top <= room ? block.top : r.top;
+      if (top < docked + 8 || r.bottom > window.innerHeight - 8) window.scrollBy({ top: top - docked - 8 });
+    }); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, [centreOn?.key, show]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const codingAt = useMemo(() => {
     const m = new Map<number, string[]>();
     for (const r of rows) for (const c of r.inView) for (const p of c.positions) m.set(p, [...(m.get(p) ?? []), r.gene.name]);
@@ -76,18 +105,6 @@ export function LettersTrack({ region, win, W, pad, big, readings, focusKey, var
     e.preventDefault();
     e.stopPropagation();
   };
-
-  useEffect(() => {
-    (window as unknown as { __letters?: unknown }).__letters = {
-      shown: show, span, cell, active,
-      rows: rows.map((r) => ({ gene: r.gene.name, codons: r.inView.map((c) => ({ index: c.index, aa: c.aa, stop: c.stop, split: c.parts.length > 1 })) })),
-      checks: readings.map((r) => ({ gene: r.gene.name, ...r.check })),
-      version: applied ? "variant" : "reference",
-      changedLetters: applied ? positions.filter((p) => variantLetterAt(applied, p) !== null).map((p) => [p, variantLetterAt(applied, p)]) : [],
-      marks: rows.map((r) => ({ gene: r.gene.name, changed: r.inView.filter((c) => c.changed).map((c) => c.index), notMade: r.inView.filter((c) => c.notMade).length, stops: r.inView.filter((c) => c.stop && !c.notMade).map((c) => c.index) })),
-      pick,
-    };
-  });
 
   const versionText = version
     ? version.on
@@ -158,6 +175,7 @@ export function LettersTrack({ region, win, W, pad, big, readings, focusKey, var
                   role="img"
                   aria-label={`${gap ? "Gap" : L}, position ${fmt(p)}${coding ? `, coding in ${coding.join(" and ")}` : ""}${vs ? `, variant ${vs.map((v) => v.id).join(" and ")}` : ""}${changeText}`}
                   data-letter={gap ? "gap" : L}
+                  data-bp={p}
                   data-variant={vs ? vs.map((v) => v.id).join(" ") : undefined}
                   data-testid={i === 0 ? "letter-first" : undefined}
                   onFocus={() => setActive(i)}

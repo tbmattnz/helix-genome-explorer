@@ -1,35 +1,45 @@
-import { useRef } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useRef, useState, type ReactNode } from "react";
 import { XIcon, BookOpenIcon, ExternalLinkIcon } from "lucide-react";
 import type { Genome } from "../../shared/genome";
 import { readSources } from "../../shared/sources";
 import { btnSecondary } from "../ui";
 
 /** Sources panel, built only from meta.sources and meta.notes in genome-overview.json. */
-export function SourcesDialog({ genome, big }: { genome: Genome; big: boolean }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function SourcesDialog({ genome, big, extra, triggerClassName, open: openProp, onOpenChange, hideTrigger = false }: { genome: Genome; big: boolean; extra?: ReactNode; triggerClassName?: string; open?: boolean; onOpenChange?: (v: boolean) => void; hideTrigger?: boolean }) {
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openProp ?? openOwn;
+  const setOpen = onOpenChange ?? setOpenOwn;
   const trigger = useRef<HTMLButtonElement>(null);
   const { sources, notes, problems } = readSources(genome.meta);
   const txt = big ? "text-lg" : "text-sm";
   return (
-    <>
-        <button onClick={() => dialog.current?.showModal()} ref={trigger} className={btnSecondary} data-testid="sources-button" aria-haspopup="dialog">
-          <BookOpenIcon size={18} /> Sources
-        </button>
-        <dialog ref={dialog} aria-labelledby="sources-heading" aria-describedby="sources-description"
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
+        <Dialog.Trigger asChild>
+          <button ref={trigger} className={triggerClassName ?? btnSecondary} data-testid="sources-button" aria-haspopup="dialog">
+            <BookOpenIcon size={18} /> Sources
+          </button>
+        </Dialog.Trigger>
+      )}
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay" />
+        <Dialog.Content
           data-testid="sources-dialog"
-          onClose={() => trigger.current?.focus()}
-          className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-xl border border-divider bg-surface text-text shadow-2xl backdrop:bg-overlay"
+          onCloseAutoFocus={(e) => { e.preventDefault(); (hideTrigger ? document.querySelector<HTMLElement>("[data-testid=more-menu]") : trigger.current)?.focus(); }}
+          className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-3rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border sm:border-divider sm:shadow-2xl"
         >
           <div className="flex items-start justify-between gap-4 border-b border-divider px-5 py-4 sm:px-8">
             <div>
-              <h2 id="sources-heading" className="text-lg font-semibold text-text">Sources</h2>
-              <p id="sources-description" className="text-sm text-text-muted">Where the numbers on this map come from, as listed in genome-overview.json.</p>
+              <Dialog.Title className="text-lg font-semibold text-text">Sources</Dialog.Title>
+              <Dialog.Description className="text-sm text-text-muted">Where the numbers on this map come from, as listed in genome-overview.json.</Dialog.Description>
             </div>
-            <button onClick={() => dialog.current?.close()} className="rounded-md p-2 text-text-muted hover:bg-surface-muted hover:text-text" aria-label="Close sources">
+            <Dialog.Close className="rounded-md p-2 text-text-muted hover:bg-surface-muted hover:text-text" aria-label="Close sources">
               <XIcon size={20} />
-            </button>
+            </Dialog.Close>
           </div>
           <div className={`flex-1 space-y-8 overflow-y-auto px-5 py-6 sm:px-8 ${txt}`}>
+            {extra}
             {problems.length ? (
               <ul role="alert" className="space-y-1 rounded-lg border border-danger px-4 py-3 text-danger">
                 {problems.map((p) => <li key={p}>{p}</li>)}
@@ -76,7 +86,8 @@ export function SourcesDialog({ genome, big }: { genome: Genome; big: boolean })
               )}
             </section>
           </div>
-        </dialog>
-    </>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

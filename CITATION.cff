@@ -6,9 +6,9 @@ authors:
   - family-names: Abraham
     given-names: Matt
     affiliation: "Teacher's Buddy"
-version: 0.1.0
+version: 2.0.0
 license: MIT
-abstract: "A standalone educational genome explorer connecting chromosomes, genes, DNA, proteins and selected variants using public scientific datasets."
-date-released: 2026-11-16
+abstract: "A standalone educational genome explorer: a 3D story from a cell nucleus to one letter of DNA, cell division and inheritance experiments, and a flat map connecting chromosomes, genes, proteins and selected variants, using public scientific datasets."
+# date-released: add the publication date when version 2.0.0 is released
 repository-code: "https://github.com/tbmattnz/helix-genome-explorer"
 url: "https://tbmattnz.github.io/helix-genome-explorer/"

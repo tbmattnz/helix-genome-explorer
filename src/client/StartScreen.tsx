@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadDataFile } from "./overviewLoader";
 import { parseGenome, type Genome } from "../shared/genome";
-import { GenomeExplorer } from "./map/GenomeExplorer";
+import { HelixViews } from "./HelixViews";
 import { btnSecondary } from "./ui";
 
 export function StartScreen({ big = false }: { big?: boolean }) {
@@ -18,7 +18,7 @@ export function StartScreen({ big = false }: { big?: boolean }) {
     }).catch(e => { if (active) setError(e instanceof Error ? e.message : String(e)); });
     return () => { active = false; };
   }, [attempt]);
-  if (genome) return <GenomeExplorer genome={genome} big={big} />;
+  if (genome) return <HelixViews genome={genome} big={big} />;
   return <div className="flex flex-1 items-center justify-center px-5 py-16">
     {error ? <section className="max-w-xl text-center" role="alert">
       <h1 className="text-2xl font-semibold">HELIX could not load</h1>

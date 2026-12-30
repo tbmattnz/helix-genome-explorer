@@ -2,6 +2,7 @@ import { XIcon } from "lucide-react";
 import { fmt } from "../../shared/genome";
 import type { Region } from "../../shared/regions";
 import { effectText, formatFrequency, frequencyCounts, geneDirection, type Variant } from "../../shared/variantView";
+import { textbookEffect } from "../../shared/numbering";
 
 /** Details for one variant. Values that are missing are left out. */
 type Props = {
@@ -14,6 +15,7 @@ export function VariantCard({ v, region, notes, big, onClose, methionineNote, re
   const missing = v.kind === "letters missing";
   const len = v.endBp - v.startBp;
   const dir = geneDirection(v.referenceLetters, v.variantLetters, g?.strand ?? null);
+  const tb = textbookEffect(v.gene, v.effect as Parameters<typeof textbookEffect>[1]);
   const rows: [string, string | null][] = [
     ["Gene", g?.fullName ? `${v.gene}, ${g.fullName}` : v.gene],
     ["Kind of change", missing ? `Letters missing: ${len} letter${len === 1 ? "" : "s"}` : "One letter changed"],
@@ -21,8 +23,9 @@ export function VariantCard({ v, region, notes, big, onClose, methionineNote, re
     ["Reference letters", v.referenceLetters || null],
     ["Variant letters", v.variantLetters || (missing ? "None: these letters are missing" : null)],
     ["In the gene's direction", dir ? `${dir.ref} to ${dir.alt || "missing"}, because ${v.gene} is read right to left with A and T, C and G swapped` : null],
-    ["Effect", effectText(v.effect)],
+    ["Effect", tb ? tb.text : effectText(v.effect)],
   ];
+  const effectNote = tb ? tb.note : methionineNote;
   const freq = formatFrequency(v.frequency);
   const counts = frequencyCounts(v.frequency);
   const txt = big ? "text-lg" : "text-sm";
@@ -60,7 +63,7 @@ export function VariantCard({ v, region, notes, big, onClose, methionineNote, re
             <dd className="break-words text-text">
               <span className={k.endsWith("letters") ? "font-mono font-semibold" : ""}>{val}</span>
               {k === "Reference letters" && referenceNote ? <span className="mt-1 block text-text-muted" data-testid="variant-reference-note">{referenceNote}</span> : null}
-              {k === "Effect" && methionineNote ? <span className="mt-1 block text-text-muted" data-testid="variant-methionine-note">{methionineNote}</span> : null}
+              {k === "Effect" && effectNote ? <span className="mt-1 block text-text-muted" data-testid="variant-methionine-note">{effectNote}</span> : null}
             </dd>
           </div>
         ))}

@@ -62,10 +62,352 @@
   /* Variant markers, letter outlines and the variant card border (always with a shape, outline or label too) */
   --color-variant-mark: #6b2fa0;
 
+  /* 3D journey interface (dark): panels, text, lines, accent. Text colours are 4.5:1 or more on --color-j-panel-solid. */
+  --color-j-bg: #050a12;
+  --color-j-panel: rgb(9 16 28 / 0.86);
+  --color-j-panel-solid: #0b1422;
+  --color-j-panel-hover: #16243a;
+  --color-j-text: #eaf0f6;
+  --color-j-muted: #aebccb;
+  --color-j-disabled: #8d9cab;
+  --color-j-line: #26364a;
+  --color-j-line-strong: #71869b;
+  --color-j-accent: #7fd4c8;
+  --color-j-accent-strong: #a6e6dc;
+  --color-j-accent-soft: #1d3a44;
+  --color-j-on-accent: #04211e;
+  --color-j-marker: #ffd36b;
+  --color-j-danger: #ffa59a;
+  --color-j-focus: #ffd36b;
+
   /* Gene track: bars, and the selected gene (also outlined and bold, not colour alone) */
   --color-gene: #2f5d8a;
   --color-gene-selected: #8a3b00;
 }
+
+/* 3D journey scene colours, read by the 3D code (journey/colors.ts). */
+:root {
+  --j-bg: #050a12;
+  --j-sky: #6d8fb3;
+  --j-ground: #0b0f18;
+  --j-light: #fff2df;
+  --j-rim: #5fa8c8;
+  --j-envelope: #3f6f99;
+  --j-thread: #4a7fa3;
+  --j-thread-2: #7d6aa8;
+  --j-thread-hi: #7fd4c8;
+  --j-thread-glow: #3f8f86;
+  /* Haze behind every stop, and the tint of the surrounding fibres at each of the five stops */
+  --j-haze-top: #2f6670;
+  --j-haze-mid: #1d4a53;
+  --j-haze-low: #12313a;
+  /* Things fade into this soft blue-green with distance, at every stop */
+  --j-fog: #1b434c;
+  --j-surround-0: #5d7f9c;
+  --j-surround-1: #6a7fa8;
+  --j-surround-2: #7fa6bd;
+  --j-surround-3: #8fb7c9;
+  --j-surround-4: #9cc2cf;
+  --j-surround-5: #a3c4cf;
+  --j-surround-6: #b0a4b8;
+  --j-surround-7: #b8949a;
+  /* Red blood cells (a model) and the haemoglobin fibres inside the bent one */
+  --j-rbc: #c4473f;
+  --j-rbc-fibre: #f3dbe6;
+  /* Cell division experiment (a model): chromosomes from one parent warm and solid, from the other cool and striped */
+  --j-chr-warm: #f59a4e;
+  --j-chr-cool: #6fb3ff;
+  --j-chr-stripe: #1d4f86;
+  --j-chr-glow: #fff3c4;
+  --j-cell: #9fd6cf;
+  --j-cell-rim: #c9efe9;
+  --j-centromere: #e9eef4;
+  /* Inheritance experiment: the two versions of HBB (always shown as the letters A and S too) */
+  --j-allele-a: #7fd4c8;
+  --j-allele-s: #ffb86b;
+  /* Names drawn inside the 3D scene (Parent 1, Parent 2): light text on a dark tile */
+  --j-name-ink: #eaf0f6;
+  --j-name-tile: #0b1422;
+  --j-name-edge: #71869b;
+  /* A blood vessel's wall, only a hint behind the red blood cells */
+  --j-vessel: #6e3f4c;
+  --j-vessel-light: #b97a86;
+  --j-vessel-dark: #4f2c37;
+  /* Haemoglobin: alpha and beta chains in two quiet colours, glowing red haem groups, the partner residues of the contact */
+  --j-hb-alpha: #7f9fc4;
+  --j-hb-beta: #b79fc9;
+  --j-haem: #ff4b3e;
+  --j-haem-glow: #ff3524;
+  --j-hb-partner: #e9eef4;
+  /* Quiet colours for the chromosome regions in the nucleus */
+  --j-territory-1: #4f7896;
+  --j-territory-2: #6b6aa0;
+  --j-territory-3: #4f8a86;
+  --j-territory-4: #8a6f93;
+  --j-territory-5: #5d7f6a;
+  --j-territory-6: #91806a;
+  --j-territory-7: #5a6f9c;
+  --j-territory-8: #8a6a74;
+  --j-chromo-glow: #1c3550;
+  --j-marker: #ffd36b;
+  --j-dna: #a9cfe0;
+  /* Double helix backbones: pale silver-blue */
+  --j-backbone: #d6e3f0;
+  --j-backbone-2: #bccfe2;
+  --j-letter-ink: #06101c;
+  --j-phosphate: #f1d9a8;
+  --j-histone-h3: #5f84c9;
+  --j-histone-h4: #9479cc;
+  --j-histone-h2a: #cc7f96;
+  --j-histone-h2b: #c9a35f;
+  --j-base-a: #4cc27a;
+  --j-base-c: #5f93ff;
+  --j-base-g: #f0b13f;
+  --j-base-t: #ef5f9f;
+  --j-base-n: #8796a3;
+  --j-band-gneg: #f4f6f8;
+  --j-band-gpos25: #c4cbd1;
+  --j-band-gpos50: #8f99a2;
+  --j-band-gpos75: #5a646d;
+  --j-band-gpos100: #262d33;
+  --j-band-acen: #b4534a;
+  --j-band-gvar: #d4dade;
+  --j-band-stalk: #a9b2ba;
+  --j-band-unknown: #e6dcbb;
+}
+
+.journey :focus-visible, .j-pop :focus-visible, .j-pop:focus-visible { outline: 3px solid var(--color-j-focus); outline-offset: 2px; }
+.more-menu :focus-visible, .more-menu[data-highlighted] { outline: 3px solid var(--color-j-focus); outline-offset: -3px; }
+/* Menus and pop-ups always sit above the page (their positioning layer otherwise starts below raised content). */
+[data-radix-popper-content-wrapper] { z-index: 60 !important; }
+
+/* While the 3D journey is open, the app's top bar turns dark and slim to match it (same controls, same names). */
+html:has(.journey) .app-top {
+  --color-surface: var(--color-j-panel-solid);
+  --color-surface-muted: var(--color-j-panel-hover);
+  --color-text: var(--color-j-text);
+  --color-text-muted: var(--color-j-muted);
+  --color-divider: var(--color-j-line);
+  --color-divider-strong: var(--color-j-line-strong);
+  --color-accent: var(--color-j-accent);
+  --color-accent-strong: var(--color-j-accent-strong);
+  --color-accent-soft: var(--color-j-accent-soft);
+  --color-danger: var(--color-j-danger);
+  --color-focus: var(--color-j-focus);
+  background: var(--color-j-bg);
+  color: var(--color-j-text);
+}
+html:has(.journey) .app-top-inner { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+html:has(.journey) body { background: var(--color-j-bg); }
+.journey { min-height: 36rem; }
+.j-live {
+  color: var(--color-j-accent-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.j-live:hover { background: var(--color-j-accent-soft); }
+.j-label, .j-label-plain {
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--color-j-text);
+}
+.j-label span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--color-j-line-strong);
+  border-radius: 4px;
+  background: var(--color-j-panel);
+}
+/* Labels in the 3D scene are placed by drei's Html, which writes its own inline "transform" on the same element and
+   so would cancel a transform here. Every offset below therefore uses the separate "translate" property, so the line
+   of each label really ends on the point it names. */
+.j-label-left { translate: -100% 0; }
+/* A label above a point in the scene, with a thin line down to exactly that point. */
+.j-pointer {
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 0.75rem;
+  color: var(--color-j-text);
+  translate: -50% -100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.j-pointer span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--color-j-line-strong);
+  border-radius: 4px;
+  background: var(--color-j-panel);
+}
+.j-pointer::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 2.4rem;
+  background: var(--color-j-text);
+  border-radius: 1px;
+}
+html.class-display .j-pointer { font-size: 1rem; }
+/* The same, with the label below its point and the line going up to it. */
+.j-pointer-up {
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 0.75rem;
+  color: var(--color-j-text);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.j-pointer-up::before {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 1.6rem;
+  background: var(--color-j-marker);
+  border-radius: 1px;
+}
+.j-pointer-up span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--color-j-marker);
+  border-radius: 4px;
+  background: var(--color-j-panel);
+}
+html.class-display .j-pointer-up { font-size: 1rem; }
+/* A label beside its point, with a line across to it (to the right of the point, or to the left). */
+.j-pointer-right, .j-pointer-left {
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 0.75rem;
+  color: var(--color-j-text);
+  display: flex;
+  align-items: center;
+}
+.j-pointer-right { translate: 0 -50%; }
+.j-pointer-left { translate: -100% -50%; flex-direction: row-reverse; }
+.j-pointer-right::before, .j-pointer-left::before {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  background: var(--color-j-text);
+  border-radius: 1px;
+}
+.j-pointer-right span, .j-pointer-left span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--color-j-line-strong);
+  border-radius: 4px;
+  background: var(--color-j-panel);
+}
+.j-pointer-long::before { width: 6rem; }
+.j-pointer-right span.j-tag-marker, .j-pointer-left span.j-tag-marker { border: 2px solid var(--color-j-marker); }
+html.class-display .j-pointer-right, html.class-display .j-pointer-left { font-size: 1rem; }
+/* Cell division experiment, flat drawings and the key */
+.x-cell { fill: color-mix(in srgb, var(--j-cell) 14%, transparent); stroke: var(--j-cell-rim); stroke-width: 2; }
+.x-cells { opacity: 0.55; }
+/* Class display switch in the top bar: thumb position and the On/Off word show the state */
+.cd-switch { position: relative; display: inline-block; width: 2.25rem; height: 1.25rem; flex-shrink: 0; border-radius: 9999px; border: 1px solid var(--color-divider-strong); background: var(--color-surface-muted); }
+.cd-switch.cd-on { background: var(--color-accent); border-color: var(--color-accent-strong); }
+.cd-thumb { position: absolute; top: 1px; left: 1px; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--color-surface); border: 1px solid var(--color-divider-strong); transition: transform 0.15s ease-out; }
+.cd-on .cd-thumb { transform: translateX(1rem); }
+@media (prefers-reduced-motion: reduce) { .cd-thumb { transition: none; } }
+/* Home: the nucleus moves behind a soft veil, so every word stays readable */
+.home-veil { background: linear-gradient(to bottom, color-mix(in srgb, var(--j-fog) 62%, transparent), color-mix(in srgb, var(--j-fog) 88%, transparent) 55%, var(--j-fog)); }
+.home-panel { background: color-mix(in srgb, var(--color-j-panel-solid) 88%, transparent); }
+.home-pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--color-j-line); background: var(--j-fog); }
+.home-pic-flat > svg { width: 100%; height: 100%; }
+.home-pic-icon svg { width: 2.5rem; height: 2.5rem; }
+/* Listen: the tour panel's own words are the captions while it reads (a left rule marks them, never colour alone) */
+.tour-captions { border-left: 3px solid var(--color-accent-strong); padding-left: 0.75rem; }
+@media (min-width: 760px) {
+  html.class-display .tour-panel { width: 30rem; }
+  html.class-display .tour-on .explorer-content { padding-right: 32rem; }
+  /* While reading aloud on Class display the panel grows to show the whole caption */
+  html.class-display .tour-panel:has(.tour-captions) { max-height: calc(100vh - 6.5rem); top: 4.5rem; z-index: 40; }
+}
+/* Inheritance experiment: A and S are different letters and different colours (never colour alone) */
+.i-cell { fill: color-mix(in srgb, var(--j-cell) 16%, transparent); stroke: var(--j-cell-rim); stroke-width: 2.5; }
+.i-gamete { fill: color-mix(in srgb, var(--j-cell) 12%, transparent); stroke: var(--j-cell-rim); stroke-width: 1.5; }
+.i-gamete-on { stroke: var(--j-marker); stroke-width: 4; }
+.i-letter-a { fill: var(--j-allele-a); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.i-letter-s { fill: var(--j-allele-s); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.i-caption { fill: var(--color-j-text); font-size: 22px; }
+.i-mini { fill: var(--color-j-text); font-size: 15px; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.i-column-label { fill: var(--color-j-text); font-size: 28px; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.i-axis { stroke: var(--color-j-line-strong); stroke-width: 2; }
+.i-text-a { color: var(--j-allele-a); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.i-text-s { color: var(--j-allele-s); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.i-punnett { border-collapse: collapse; font-size: 1.15rem; }
+.i-punnett th, .i-punnett td { width: 3.2rem; height: 2.6rem; text-align: center; }
+html.class-display .i-punnett th, html.class-display .i-punnett td { width: 2.6rem; height: 2.1rem; }
+.i-punnett .i-box { border: 1px solid var(--color-j-line-strong); background: var(--color-j-panel-hover); }
+html.class-display .i-punnett { font-size: 1.2rem; }
+.i-tag, .i-count { white-space: nowrap; pointer-events: none; color: var(--color-j-text); font-weight: 700; }
+.i-tag { font-size: 0.95rem; font-family: ui-monospace, Menlo, Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: var(--color-j-panel); }
+.i-count { font-size: 1rem; }
+html.class-display .i-tag, html.class-display .i-count { font-size: 1.25rem; }
+.i-bar-aa { fill: var(--j-allele-a); }
+.i-bar-as { fill: var(--j-cell-rim); }
+.i-bar-ss { fill: var(--j-allele-s); }
+/* Compare: cell pictures big enough to read from the back of a room, filling the space they have */
+.x-cell-large { width: clamp(6rem, min(15vw, 20vh), 15rem); height: clamp(6rem, min(15vw, 20vh), 15rem); }
+.x-cell-rim { fill: var(--j-cell-rim); }
+.x-cell-fill { fill: var(--j-fog); }
+.x-warm { fill: var(--j-chr-warm); }
+.x-cool { fill: var(--j-chr-cool); }
+.x-stripe { fill: var(--j-chr-stripe); }
+.x-cool-fill { fill: url(#x-stripes); }
+.x-outline { fill: none; stroke: var(--color-j-text); stroke-width: 1.5; }
+.x-line-warm { stroke: var(--j-chr-warm); }
+.x-line-cool { stroke: url(#x-stripes); }
+.x-key-warm, .x-key-cool { display: inline-block; width: 1.4rem; height: 0.6rem; border-radius: 999px; vertical-align: middle; margin-right: 0.2rem; border: 1px solid var(--color-j-text); }
+.x-key-warm { background: var(--j-chr-warm); }
+.x-key-cool { background: repeating-linear-gradient(45deg, var(--j-chr-cool) 0 4px, var(--j-chr-stripe) 4px 6px); }
+/* A changed amino acid: bold, with a gold dashed line under it (and the word "changed", never colour alone). */
+.j-codon-changed { font-weight: 700; border-bottom: 3px dashed var(--color-j-marker); }
+/* While About this view is open, labels in the scene hide so none sits on its words. */
+html:has(.j-pop) .j-label, html:has(.j-pop) .j-label-plain, html:has(.j-pop) .j-codon, html:has(.j-pop) .j-pointer, html:has(.j-pop) .j-pointer-up, html:has(.j-pop) .j-pointer-right, html:has(.j-pop) .j-pointer-left, html:has(.j-pop) .i-tag, html:has(.j-pop) .i-count { visibility: hidden; }
+html.class-display .j-label, html.class-display .j-label-plain { font-size: 1rem; }
+.j-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 4px;
+  border: 2px solid var(--j-base-n);
+  background: var(--color-j-panel-solid);
+  color: var(--color-j-text);
+  font: 700 0.8rem/1 ui-monospace, "Cascadia Mono", Menlo, monospace;
+  pointer-events: none;
+}
+.j-chip-a { border-color: var(--j-base-a); color: var(--j-base-a); }
+.j-chip-c { border-color: var(--j-base-c); color: var(--j-base-c); }
+.j-chip-g { border-color: var(--j-base-g); color: var(--j-base-g); }
+.j-chip-t { border-color: var(--j-base-t); color: var(--j-base-t); }
+.j-chip-dim { opacity: 0.85; border-style: dashed; }
+.j-codon {
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 0.72rem;
+  color: var(--color-j-text);
+  padding: 1px 6px;
+  border-bottom: 2px solid var(--color-j-line-strong);
+}
+html.class-display .j-chip { width: 1.6rem; height: 1.6rem; font-size: 0.95rem; }
+.j-dot { width: 0.7rem; height: 0.7rem; flex: none; border-radius: 999px; border: 2px solid var(--color-j-line-strong); }
+.j-stop-on .j-dot { background: var(--color-j-marker); border-color: var(--color-j-marker); }
+.j-stop-on { background: var(--color-j-accent-soft); }
+.j-range { accent-color: var(--color-j-accent); }
 
 /* Keep focused or scrolled-to controls clear of the pinned where-am-I strip (pinned from 640px wide). */
 @media (min-width: 640px) {
@@ -109,10 +451,13 @@ body {
   position: sticky;
   top: 0;
   border-bottom-width: 2px;
-  max-height: 45vh;
+  max-height: 42vh;
 }
-.tour-panel .tour-body { min-height: 0; flex: 1 1 auto; }
-html:has(.tour-panel) { scroll-padding-top: 46vh; }
+.tour-panel .tour-body { min-height: 4.5rem; flex: 1 1 auto; }
+html.class-display .tour-panel { max-height: 50vh; }
+@media (min-width: 760px) { html.class-display .tour-panel { max-height: calc(100vh - 14rem); } }
+html:has(.tour-panel) { scroll-padding-top: 43vh; }
+html.class-display:has(.tour-panel) { scroll-padding-top: 51vh; }
 @media (min-width: 760px) {
   .tour-panel {
     position: fixed;

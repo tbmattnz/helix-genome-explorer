@@ -22,6 +22,7 @@ import { requestVariants } from "./useVariants";
 import { useTours } from "./useTours";
 import { TourList } from "./TourList";
 import { TourPanel } from "./TourPanel";
+import { useNav } from "../nav";
 import { resolveTarget, targetNeeds, type Avail, type Resolved, type Tour } from "../../shared/tourPlay";
 
 type TourCmd = { key: number; codingStartGene: string | null; variant: string | null; variantOn: boolean };
@@ -31,7 +32,9 @@ const avail = <T,>(s: { status: string; error: string | null }, v: T | null): Av
 const pos = (bp: number) => (bp === 0 ? "0" : `${fmt(bp)} (${mb(bp)} million)`);
 type RegionState = { id: string; win: Win; from: "map" | "zoom" };
 
-export function GenomeExplorer({ genome, big = false }: { genome: Genome; big?: boolean }) {
+type Props = { genome: Genome; big?: boolean; focusGene?: { name: string; chr: string } | null; onSelectedGene?: (g: Gene) => void };
+
+export function GenomeExplorer({ genome, big = false, focusGene = null, onSelectedGene }: Props) {
   const scale = useMemo(() => densityScale(genome), [genome]);
   const list = genome.chromosomes;
   const bin = genome.binSizeBp;
@@ -53,7 +56,14 @@ export function GenomeExplorer({ genome, big = false }: { genome: Genome; big?: 
   const [appliedKey, setAppliedKey] = useState(-1);
   const [notice, setNotice] = useState<string | null>(null);
   const [cmd, setCmd] = useState<TourCmd | null>(null);
-  const toursState = useTours(toursOpen);
+  const pendingTour = useNav((s) => s.pendingTour);
+  const toursState = useTours(toursOpen || !!pendingTour);
+
+  // A gene chosen in the 3D journey: open it here once genes.json is in.
+  const focusKey = focusGene ? `${focusGene.chr}:${focusGene.name}` : null;
+  const [focusDone, setFocusDone] = useState<string | null>(null);
+  useEffect(() => { if (focusKey) requestGenes(); }, [focusKey]);
+  useEffect(() => { if (selected) onSelectedGene?.(selected); }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const span = open !== null && win ? win.endBp - win.startBp : Infinity;
   const trackOn = rv === null && open !== null && !!win && span <= GENE_TRACK_MAX_BP;
@@ -143,6 +153,16 @@ export function GenomeExplorer({ genome, big = false }: { genome: Genome; big?: 
     if (r.view !== "notice") showResolved(r, stepKey);
   });
   const startTour = (t: Tour) => { setTour({ t, step: 0 }); setNotice(null); setStepKey((k) => k + 1); };
+  const setWhere = useNav((s) => s.setWhere);
+  useEffect(() => { setWhere(tour ? `Tour: ${tour.t.title}, step ${tour.step + 1} of ${tour.t.steps.length}` : "Flat map"); });
+  // A tour chosen on Home starts as soon as tours.json is in.
+  useEffect(() => {
+    if (!pendingTour || toursState.status === "loading" || toursState.status === "idle") return;
+    useNav.setState({ pendingTour: null });
+    const t = toursState.set?.byId[pendingTour];
+    setToursOpen(true);
+    if (t) startTour(t);
+  });
   const goStep = (i: number) => { if (!tour) return; setTour({ t: tour.t, step: i }); setNotice(null); setStepKey((k) => k + 1); };
   const endTour = () => {
     const id = tour?.t.id;
@@ -152,6 +172,29 @@ export function GenomeExplorer({ genome, big = false }: { genome: Genome; big?: 
       el?.focus();
     });
   };
+  // Escape while a tour runs ends it, like End tour. It runs before the explorer's own Escape (capture), so one
+  // press never also closes a card. A text field, combobox or open dialog keeps its own first Escape.
+  useEffect(() => {
+    if (!tour) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const a = document.activeElement as HTMLElement | null;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (a && (a.matches("input, textarea, select, [role=combobox]") || a.closest("[role=listbox]"))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      endTour();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
+
+  useEffect(() => {
+    if (!focusGene || !focusKey || focusDone === focusKey || !genesState.index) return;
+    const g = genesState.index.byChr[focusGene.chr]?.genes.find((x) => x.name === focusGene.name);
+    setFocusDone(focusKey);
+    if (g && selected?.name !== g.name) pick(g);
+  });
 
   // Put focus back on the control that opened the region view.
   useEffect(() => {
@@ -183,15 +226,14 @@ export function GenomeExplorer({ genome, big = false }: { genome: Genome; big?: 
   const totalGenes = genome.totals.proteinCodingGenes ?? list.reduce((s, x) => s + x.proteinCodingGenes, 0);
 
   let genesValue = "";
-  let genesSource: "overview" | "genes" | "none" = "overview";
   if (c && w) {
     if (open === null) genesValue = fmt(c.proteinCodingGenes);
     else if (trackOn) {
-      if (genesState.status === "ready") { genesValue = fmt(inView.length); genesSource = "genes"; }
+      if (genesState.status === "ready") { genesValue = fmt(inView.length); }
       else if (genesState.status === "error") {
         if (isBlockWindow(c, bin, w)) genesValue = fmt(genesInView(c, bin, w));
-        else { genesValue = "Not available"; genesSource = "none"; }
-      } else { genesValue = "Loading genes"; genesSource = "none"; }
+        else { genesValue = "Not available"; }
+      } else { genesValue = "Loading genes"; }
     } else genesValue = fmt(genesInView(c, bin, w));
   }
 
@@ -293,7 +335,8 @@ export function GenomeExplorer({ genome, big = false }: { genome: Genome; big?: 
         <TourPanel tour={tour.t} step={tour.step} notice={notice} waiting={appliedKey !== stepKey} big={big} focusKey={stepKey}
           onBack={() => goStep(Math.max(0, tour.step - 1))}
           onNext={() => (tour.step >= tour.t.steps.length - 1 ? endTour() : goStep(tour.step + 1))}
-          onEnd={endTour} />
+          onReturn={() => goStep(tour.step)} onEnd={endTour}
+          onAdvance={() => { if (tour.step < tour.t.steps.length - 1) goStep(tour.step + 1); }} />
       ) : null}
       <div className="explorer-content mx-auto w-full max-w-screen-2xl flex-1 px-5 py-6 sm:px-8">
         {title}

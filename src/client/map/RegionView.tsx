@@ -133,6 +133,7 @@ export function RegionView({ region, win, big, backLabel, onWin, onBack, pick, o
 
   // Guided-tour command, after the switch reset above so the step's switch value wins.
   const doneKey = useRef(-1);
+  const [centreOn, setCentre] = useState<{ bp: number; key: number } | null>(null);
   useEffect(() => {
     if (!command || doneKey.current === command.key) return;
     if (command.variant) {
@@ -143,6 +144,7 @@ export function RegionView({ region, win, big, backLabel, onWin, onBack, pick, o
       const width = Math.max(jumpW, Math.min(LETTERS_MAX_BP, v.endBp - v.startBp + 20));
       onWin(jumpWindow(region, Math.floor((v.startBp + v.endBp - 1) / 2), width));
       setVOn(command.variantOn);
+      setCentre({ bp: v.startBp, key: command.key });
       return;
     }
     doneKey.current = command.key;
@@ -152,9 +154,22 @@ export function RegionView({ region, win, big, backLabel, onWin, onBack, pick, o
       if (!g) return;
       onPick({ gene: g.name, exon: null });
       const cs = codingStartBp(g);
-      if (cs !== null && cs >= region.startBp && cs < region.endBp) onWin(jumpWindow(region, cs, jumpW));
+      if (cs !== null && cs >= region.startBp && cs < region.endBp) { onWin(jumpWindow(region, cs, jumpW)); setCentre({ bp: cs, key: command.key }); }
     }
   });
+
+  // Switching the variant version on brings its changed letter into view, centred in the letters row.
+  const toggleVersion = () => {
+    const next = !vOn;
+    setVOn(next);
+    if (!next || !vSel) return;
+    const needsJump = span > LETTERS_MAX_BP || vSel.startBp < win.startBp || vSel.endBp > win.endBp;
+    if (needsJump) {
+      const width = Math.max(jumpW, Math.min(LETTERS_MAX_BP, vSel.endBp - vSel.startBp + 20));
+      onWin(jumpWindow(region, Math.floor((vSel.startBp + vSel.endBp - 1) / 2), width));
+    }
+    setCentre({ bp: vSel.startBp, key: 100000 + Date.now() % 1e9 });
+  };
 
   const step = tickStep(span, W < 600 ? 3 : 7);
   const ticks: number[] = [];
@@ -220,7 +235,7 @@ export function RegionView({ region, win, big, backLabel, onWin, onBack, pick, o
               {m.gene.name}: the protein read from the letters differs from the file at amino acid {fmt(m.check.at)} (letters give {m.check.fromLetters}, file gives {m.check.fromFile}).
             </p>
           ) : null)}
-          <LettersTrack region={region} win={win} W={W} pad={pad} big={big} readings={shownReadings} focusKey={focusKey} variants={regionVariants}
+          <LettersTrack region={region} win={win} W={W} pad={pad} big={big} readings={shownReadings} focusKey={focusKey} variants={regionVariants} centreOn={centreOn}
             version={vSel ? { variant: vSel, on: !!applied, same: vReading?.same ?? false } : null} />
         </div>
       </div>
@@ -229,7 +244,7 @@ export function RegionView({ region, win, big, backLabel, onWin, onBack, pick, o
       <div className="flex flex-wrap items-start gap-x-4">
         {vSel ? <VariantCard v={vSel} region={region} notes={variantsState.set?.notes ?? []} big={big} onClose={onCloseVariant}
           methionineNote={countingNote(findNote(allNotes, METHIONINE_NOTE))} referenceNote={findNote(allNotes, REFERENCE_NOTE)}
-          on={vOn} onToggle={() => setVOn((o) => !o)} /> : null}
+          on={vOn} onToggle={toggleVersion} /> : null}
         {pick && jumps ? <RegionCard region={region} pick={pick} big={big} onClose={() => onPick(null)} jumps={jumps} /> : null}
       </div>
     </div>

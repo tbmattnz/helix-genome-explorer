@@ -1,4 +1,4 @@
-const names = new Set(["genome-overview.json", "genes.json", "gene-regions.json", "variants.json", "tours.json"]);
+const names = new Set(["genome-overview.json", "genes.json", "gene-regions.json", "variants.json", "tours.json", "nucleosome-1kx5.json", "haemoglobin-s-2hbs.json"]);
 const cache = new Map<string, Promise<unknown>>();
 
 /** Versioned, same-origin JSON. No account, service API or credentials. */

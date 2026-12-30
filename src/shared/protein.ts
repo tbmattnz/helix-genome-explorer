@@ -101,6 +101,12 @@ export function gapOnly(a: number, b: number, skip: Set<number>) {
   return true;
 }
 
+/** scrollLeft that puts the middle of the letter at x in the middle of a view viewW wide, kept inside the row. */
+export function centreScrollLeft(letterX: number, cell: number, innerW: number, viewW: number): number {
+  const max = Math.max(0, innerW - viewW);
+  return Math.round(Math.min(max, Math.max(0, letterX + cell / 2 - viewW / 2)));
+}
+
 export const codonInWindow = (c: Codon, w: Win) => c.positions.some((p) => p >= w.startBp && p < w.endBp);
 
 export type ProteinCheck =

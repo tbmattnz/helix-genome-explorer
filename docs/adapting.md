@@ -29,11 +29,19 @@ Append the object to `tours`, update `totals.tours` and `totals.steps`, then run
 
 Supported targets: map, chromosome, gene, region and variant. Variant targets include region, variant id and optional `showVariantVersion`. `src/shared/tours.ts` validates the schema and `tourPlay.ts` resolves targets.
 
+The recordings in `voice/` keep the exact words they were made from (`src/client/listen/recordings.ts`). If you change a recorded step, HELIX reads the new words with the device's own voice; update or remove that recording so the tests pass.
+
+## Leave out the recordings
+
+Delete the `voice/` folder and build. Listen and Play all the way are then hidden in the story and tours.
+
 ## Extend the data
 
 Use the existing files' `meta` descriptions as the format contract. Preserve source, version, terms and transformations. Keep zero-based, half-open coordinates consistent across all files. A new region needs reference letters, gene/exon/coding intervals and reference proteins; a variant must match those reference letters. Update hashes with `node scripts/manifest.mjs`.
 
 Run `npm test` and check the changed browser journey before distributing. Keep teaching claims and dataset coverage explicit. Replacing data with a different assembly requires coordinated updates; changing one file alone is insufficient.
+
+`nucleosome-1kx5.json` and `haemoglobin-s-2hbs.json` hold atom positions by chain and residue. Without the first, the story draws nucleosomes from published measurements; without the second, it ends at "One letter changes".
 
 ## Reuse the calculations
 
